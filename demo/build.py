@@ -18,6 +18,7 @@ def read_report(directory, name):
 
 
 def main(destination):
+    destination.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as directory:
         output = Path(directory)
         command = [
@@ -42,7 +43,10 @@ def main(destination):
             "rejections": read_report(output, "rejected_rows.csv"),
             "runs": runs,
         }
-    destination.mkdir(parents=True, exist_ok=True)
+        for name in ("daily_sales.csv", "top_products.csv", "rejected_rows.csv"):
+            shutil.copyfile(output / name, destination / name)
+    for name in ("orders.csv", "orders_followup.csv"):
+        shutil.copyfile(ROOT / "data" / name, destination / name)
     for name in ("index.html", "style.css", "demo.js"):
         shutil.copyfile(ROOT / "demo" / name, destination / name)
     (destination / "reports.json").write_text(json.dumps(payload), encoding="utf-8")

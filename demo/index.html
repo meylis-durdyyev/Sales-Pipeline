@@ -22,6 +22,7 @@
   </div>
 </header>
 <main id="main" class="wrap">
+  <p><a href="#csv-files">Download CSV files</a></p>
   <p id="status" role="status">Loading pipeline reports…</p>
   <div id="dashboard" hidden>
     <section class="panel" aria-labelledby="revenue-title">
@@ -55,6 +56,17 @@
       <div id="rejections"></div>
     </section>
   </div>
+  <section id="csv-files" class="panel" aria-labelledby="csv-title">
+    <h2 id="csv-title">Download CSV files</h2>
+    <p class="muted">Downloads contain the full sample dataset and reports. The chart filters only change the view on this page.</p>
+    <ul>
+      <li><a href="daily_sales.csv" download>Daily sales by date and category</a></li>
+      <li><a href="top_products.csv" download>Top products by revenue</a></li>
+      <li><a href="rejected_rows.csv" download>Rejected rows and reasons</a></li>
+      <li><a href="orders.csv" download>Source orders, first batch</a></li>
+      <li><a href="orders_followup.csv" download>Source orders, follow-up batch</a></li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
