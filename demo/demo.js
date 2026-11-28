@@ -11,16 +11,26 @@ function add(parent, tag, text) {
   return element;
 }
 
-function fillFilter(select, first, values) {
-  select.add(new Option(first, ""));
-  for (const value of [...new Set(values)].sort()) {
-    select.add(new Option(value, value));
-  }
+function fillChoices(id, options) {
+  const group = byId(id);
+  options.forEach(([value, text], index) => {
+    const label = add(group, "label", "");
+    const input = add(label, "input", "");
+    input.type = "radio";
+    input.name = id;
+    input.value = value;
+    input.checked = index === 0;
+    add(label, "span", text);
+  });
+}
+
+function selected(id) {
+  return byId(id).querySelector("input:checked").value;
 }
 
 function renderRevenue(daily) {
-  const category = byId("category").value;
-  const date = byId("date").value;
+  const category = selected("category");
+  const date = selected("date");
   const chart = byId("chart");
   const totals = new Map();
   for (const row of daily) {
@@ -48,8 +58,15 @@ function renderRevenue(daily) {
 }
 
 function init({ daily, products, rejections, runs }) {
-  fillFilter(byId("category"), "All categories", daily.map((row) => row.category));
-  fillFilter(byId("date"), "All dates", daily.map((row) => row.order_date));
+  const categories = [...new Set(daily.map((row) => row.category))].sort();
+  const dates = [...new Set(daily.map((row) => row.order_date))].sort();
+  const dateLabel = new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", timeZone: "UTC"
+  });
+  fillChoices("category", [["", "All categories"], ...categories.map((name) => [name, name])]);
+  fillChoices("date", [["", "All dates"], ...dates.map((date) => [
+    date, dateLabel.format(new Date(date))
+  ])]);
   for (const id of ["category", "date"]) {
     byId(id).addEventListener("change", () => renderRevenue(daily));
   }
@@ -68,16 +85,19 @@ function init({ daily, products, rejections, runs }) {
   }
 
   const total = daily.reduce((sum, row) => sum + Number(row.revenue_cents), 0);
+  fillChoices("run", [["0", "First load"], ["1", "Replay"]]);
   const renderRun = () => {
     const stats = byId("run-stats");
-    const run = runs[Number(byId("run").value)];
+    const run = runs[Number(selected("run"))];
     stats.replaceChildren();
     for (const label of ["Inserted", "Replayed", "Rejected"]) {
       const pair = add(stats, "div", "");
       add(pair, "dt", label);
       add(pair, "dd", run[label.toLowerCase()]);
     }
-    byId("comparison").textContent = `Both runs report ${usd(total)} in revenue.`;
+    byId("comparison").textContent = selected("run") === "1"
+      ? `No new rows inserted. Revenue stayed at ${usd(total)}.`
+      : `The first load produced ${usd(total)} in revenue.`;
   };
   byId("run").addEventListener("change", renderRun);
   renderRun();

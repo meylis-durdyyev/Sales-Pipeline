@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X Market | Sales Pipeline</title>
+<meta name="description" content="Explore sales, inspect rejected orders, and compare pipeline runs using fictional X Market data.">
 <link rel="stylesheet" href="style.css">
 <script src="demo.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to dashboard</a>
 <header>
   <div class="wrap masthead">
     <span>X MARKET</span>
@@ -15,18 +17,19 @@
   </div>
   <div class="wrap intro">
     <h1>Sales Pipeline</h1>
-    <p>Explore fictional order data processed by the Python and SQLite pipeline.</p>
+    <p>How much did X Market sell, and what happens when the same orders arrive twice?</p>
+    <p class="source-note">Fictional orders · Python, SQL &amp; SQLite</p>
   </div>
 </header>
-<main class="wrap">
+<main id="main" class="wrap">
   <p id="status" role="status">Loading pipeline reports…</p>
   <div id="dashboard" hidden>
     <section class="panel" aria-labelledby="revenue-title">
       <div class="section-head">
-        <div><h2 id="revenue-title">Daily revenue</h2><div id="revenue" class="metric"></div></div>
+        <div><h2 id="revenue-title">Daily revenue</h2><div id="revenue" class="metric" aria-live="polite"></div></div>
         <div class="filters">
-          <label>Category <select id="category"></select></label>
-          <label>Date <select id="date"></select></label>
+          <fieldset><legend>Category</legend><div id="category" class="choices"></div></fieldset>
+          <fieldset><legend>Date</legend><div id="date" class="choices"></div></fieldset>
         </div>
       </div>
       <div id="chart" aria-live="polite"></div>
@@ -40,7 +43,8 @@
       </section>
       <section class="panel">
         <h2>Batch replay</h2>
-        <label class="run-label">Pipeline run <select id="run"><option value="0">First load</option><option value="1">Repeat load</option></select></label>
+        <p class="muted">Compare two recorded runs of the same input.</p>
+        <fieldset><legend class="sr-only">Pipeline run</legend><div id="run" class="choices"></div></fieldset>
         <dl id="run-stats" aria-live="polite"></dl>
         <p id="comparison" class="muted"></p>
       </section>
