@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Market | Sales Pipeline</title>
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <span>X MARKET</span>
+    <a href="https://github.com/meylis-durdyyev/Sales-Pipeline">View source on GitHub</a>
+  </div>
+  <div class="wrap intro">
+    <h1>Sales Pipeline</h1>
+    <p>Explore fictional order data processed by the Python and SQLite pipeline.</p>
+  </div>
+</header>
+<main class="wrap">
+  <p id="status" role="status">Loading pipeline reports…</p>
+  <div id="dashboard" hidden>
+    <section class="panel" aria-labelledby="revenue-title">
+      <div class="section-head">
+        <div><h2 id="revenue-title">Daily revenue</h2><div id="revenue" class="metric"></div></div>
+        <div class="filters">
+          <label>Category <select id="category"></select></label>
+          <label>Date <select id="date"></select></label>
+        </div>
+      </div>
+      <div id="chart" aria-live="polite"></div>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <h2>Top products</h2>
+        <p class="muted">Ranked by revenue across both sample batches.</p>
+        <table><thead><tr><th scope="col">Product</th><th scope="col">Units</th><th scope="col">Revenue</th></tr></thead>
+        <tbody id="products"></tbody></table>
+      </section>
+      <section class="panel">
+        <h2>Batch replay</h2>
+        <label class="run-label">Pipeline run <select id="run"><option value="0">First load</option><option value="1">Repeat load</option></select></label>
+        <dl id="run-stats" aria-live="polite"></dl>
+        <p id="comparison" class="muted"></p>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>Rejected records</h2>
+      <p class="muted">Select a row to review its source and rejection reason.</p>
+      <div id="rejections"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

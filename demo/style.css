@@ -1,0 +1,33 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #162e30; background: #eef4f2; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #123735; color: #fff; }
+.wrap { width: min(1100px, calc(100% - 2rem)); margin-inline: auto; }
+.masthead { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid #53726f; }
+.masthead span { font-weight: 800; letter-spacing: .13em; }
+a { color: inherit; text-underline-offset: .2em; }
+.intro { padding-block: 2.4rem 3rem; }
+h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.1rem); line-height: 1.08; letter-spacing: -.05em; }
+p { line-height: 1.5; }
+.intro p { margin-bottom: 0; color: #c8e3dc; }
+main { padding-block: 1.2rem 3rem; }
+.panel { background: #fff; border: 1px solid #cddbd7; border-radius: 16px; padding: clamp(1rem, 3vw, 1.7rem); margin-bottom: 1rem; }
+.grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
+.section-head, .filters { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h2 { margin: 0 0 .6rem; font-size: 1.25rem; }
+.metric { font-size: 2.45rem; font-weight: 750; letter-spacing: -.04em; }
+select { display: block; margin-top: .35rem; padding: .5rem .7rem; font: inherit; border: 1px solid #819b95; border-radius: .45rem; background: white; color: inherit; }
+#chart { margin-top: 1.5rem; }
+.bar-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 5.5rem; gap: .7rem; align-items: center; margin: .55rem 0; }
+.bar-track { height: .9rem; border-radius: 5px; background: #e6efed; overflow: hidden; }
+.bar { background: #208773; height: 100%; }
+.bar-row strong { text-align: right; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .65rem .25rem; border-bottom: 1px solid #dbe6e4; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.muted { color: #4a6460; }
+dl { display: flex; gap: 1rem; justify-content: space-between; }
+dt { font-size: .9rem; } dd { margin: .3rem 0 0; font-size: 1.45rem; font-weight: 700; }
+details { border-top: 1px solid #dbe6e4; padding: .65rem 0; overflow-wrap: anywhere; }
+summary { cursor: pointer; }
+@media (max-width: 700px) { .grid { display: block; } }

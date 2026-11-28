@@ -4,6 +4,8 @@
 
 A Python and SQLite ETL project that turns fictional X Market order exports into a daily sales report. It processes multiple batches, validates order lines, and keeps an audit trail of what was inserted, replayed, or rejected.
 
+**[Open the live demo](https://meylis-durdyyev.github.io/Sales-Pipeline/)** to filter daily revenue, check product rankings, compare pipeline runs, and investigate rejected records. GitHub Actions generates the demo data by running the pipeline twice on the bundled batches.
+
 ![Bar chart of daily revenue in USD for six days, generated from the sample pipeline output](docs/daily-sales.svg)
 
 The sample totals **$911** across all product categories. November 3 is the highest-revenue day in the sample, at **$198**.
