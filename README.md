@@ -1,38 +1,54 @@
 # X Market Sales Pipeline
 
-A beginner data engineering portfolio project inspired by the X Market shopping app. It processes a fictional order export and produces a daily sales report by product category.
+A Python and SQLite ETL project that turns fictional X Market order exports into a daily sales report. It processes multiple batches, validates order lines, and keeps an audit trail of what was inserted, replayed, or rejected.
 
-```text
-orders.csv -> Python validation -> SQLite sales table -> SQL daily sales report
-                         |
-                         +-> rejected_rows.csv
-```
+![Bar chart of daily revenue in USD for six days, generated from the sample pipeline output](docs/daily-sales.svg)
+
+The sample totals **$911** across all product categories. November 3 is the highest-revenue day in the sample, at **$198**.
 
 ## Run locally
 
-Use Python 3.8 or later. The project uses the Python standard library.
+The pipeline uses the Python 3.8+ standard library.
 
 ```sh
 python3 pipeline.py
 ```
 
-The script reads `data/orders.csv` and writes these files under `output/`:
+This loads the two bundled CSV batches into `output/sales.db`. On a fresh warehouse the pipeline inserts **13** order lines, recognizes **1** replay, and rejects **4** records. Running it again inserts **0** order lines and leaves the sales totals unchanged. To watch ingestion batch by batch, or to isolate your own experiment, pass the input files and a separate output directory:
 
-- `sales.db` holds one record per valid order line.
-- `daily_sales.csv` shows daily order counts, units and revenue by category.
-- `rejected_rows.csv` lists the source line and reason for each rejected record.
+```sh
+python3 pipeline.py --output output/demo data/orders.csv
+python3 pipeline.py --output output/demo data/orders_followup.csv
+```
 
-The sample loads **5 order lines** and rejects **3**. On November 1, Electronics shows 2 orders, 3 units and 12,500 cents in revenue. The full sales table contains 9 units and 21,000 cents in revenue.
+## What the pipeline produces
 
-## How it works
+| Output | Contents |
+| --- | --- |
+| `sales.db` | The Sales table contains one row per accepted order line. The `ingestion_runs` table records the timestamp and row counts for each run. |
+| `daily_sales.csv` | Daily order counts, units, and revenue in cents by category. Orders spanning two categories count once in each category. |
+| `rejected_rows.csv` | The source file, line number, and reason for each rejection in the latest run. |
 
-Python reads the CSV and checks dates, required fields, positive quantities and valid prices. An order can contain multiple lines, so the order ID and line ID together identify one record. The first valid copy of each record is loaded. Money is stored in integer cents so arithmetic stays exact for the sample.
+### How the load handles replays
 
-Each run replaces the sales table contents inside a SQLite transaction. Running the same input twice produces the same report. In `report.sql`, `GROUP BY` creates one row per day and category, `COUNT(DISTINCT order_id)` counts orders within that group, and `SUM(quantity * unit_price_cents)` calculates revenue. An order with products across two categories counts once in each category.
+An order can contain several products, so the pipeline uses **order ID + line ID** as the unique key. Within a batch it rejects repeated accepted keys. Across batches it skips exact replays and rejects different values for an existing key. This makes retries safe for immutable order exports. The database updates and run audit commit together, so a malformed file header aborts the entire load. Prices are stored as integer cents.
 
-## Practice the pipeline
+The CSV reports reflect the most recent completed export. Run the pipeline again to regenerate them if an export is interrupted. Use separate output directories for independent runs.
 
-1. Add a valid order line and predict which report row changes before rerunning.
-2. Add a duplicate and inspect the rejection log.
-3. Write a SQL query to rank products by total revenue.
-4. Explain why an order ID alone would discard valid rows from an order with multiple products.
+### Regenerate the chart
+
+With ReportLab installed in your Python environment, run `python3 docs/render_chart.py` after loading the sample data into a fresh `output/` directory.
+
+## Verify the pipeline
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The integration test checks revenue totals, replay behavior, rejection reasons, and rollback when a later input file has an invalid header. GitHub Actions runs it on pushes and pull requests.
+
+## Where to take it next
+
+- **Dimensional warehouse model.** Add date and product dimensions plus a sales fact table once the input has stable product IDs. This gives you a concrete star schema to explain in an interview.
+- **PySpark and Delta Lake.** Port the same transformations after you can explain and reproduce the local pipeline. Compare both outputs using the same input.
+- **Azure Data Factory and Power BI.** Orchestrate the Spark job and build a report from the cleaned data once the transformations are stable.

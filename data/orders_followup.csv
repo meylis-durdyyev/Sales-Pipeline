@@ -1,0 +1,11 @@
+order_id,line_id,order_date,product,category,quantity,unit_price
+101,1,2026-11-01,USB Cable,Electronics,9,25.00
+104,1,2026-11-02,USB Cable,Electronics,1,25.00
+107,1,2026-11-03,Wireless Mouse,Electronics,2,75.00
+107,2,2026-11-03,Notebook,Stationery,4,12.00
+108,1,2026-11-04,USB Cable,Electronics,3,25.00
+109,1,2026-11-04,Notebook,Stationery,6,12.00
+110,1,2026-11-05,Wireless Mouse,Electronics,1,75.00
+110,2,2026-11-05,Notebook,Stationery,8,12.00
+111,1,2026-11-06,USB Cable,Electronics,5,25.00
+111,2,2026-11-06,Notebook,Stationery,5,12.00
