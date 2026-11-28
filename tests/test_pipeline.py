@@ -17,6 +17,15 @@ class PipelineTest(unittest.TestCase):
             subprocess.run(command, check=True)
             report = output / "daily_sales.csv"
             first_report = report.read_bytes()
+            products = output / "top_products.csv"
+            first_products = products.read_bytes()
+            with products.open(newline="") as stream:
+                rankings = [(row["product"], int(row["revenue_cents"])) for row in csv.DictReader(stream)]
+            self.assertEqual(rankings, [
+                ("Notebook", 33600), ("Wireless Mouse", 30000), ("USB Cable", 27500),
+            ])
+            with report.open(newline="") as stream:
+                self.assertEqual(sum(int(row["revenue_cents"]) for row in csv.DictReader(stream)), 91100)
             with (output / "rejected_rows.csv").open(newline="") as rejected:
                 reasons = [row["reason"] for row in csv.DictReader(rejected)]
             self.assertEqual(len(reasons), 4)
@@ -24,6 +33,7 @@ class PipelineTest(unittest.TestCase):
 
             subprocess.run(command, check=True)
             self.assertEqual(first_report, report.read_bytes())
+            self.assertEqual(first_products, products.read_bytes())
 
             # The insert from the first file must roll back if the next file is malformed.
             new_batch = output / "new.csv"
@@ -36,6 +46,7 @@ class PipelineTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("unexpected CSV header", result.stderr)
             self.assertEqual(first_report, report.read_bytes())
+            self.assertEqual(first_products, products.read_bytes())
 
             with sqlite3.connect(output / "sales.db") as db:
                 totals = db.execute("SELECT COUNT(*), SUM(quantity * unit_price_cents) FROM sales")

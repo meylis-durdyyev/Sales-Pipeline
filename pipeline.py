@@ -99,6 +99,20 @@ def export_csv(path, columns, rows):
                 temporary.unlink()
 
 
+def build_report(db, query_file, warehouse_revenue):
+    report = db.execute((ROOT / query_file).read_text(encoding="utf-8"))
+    columns = [column[0] for column in report.description]
+    rows = report.fetchall()
+    revenue_index = columns.index("revenue_cents")
+    report_revenue = sum(row[revenue_index] for row in rows)
+    if report_revenue != warehouse_revenue:
+        raise ValueError(
+            f"{query_file}: report revenue {report_revenue} cents does not match "
+            f"warehouse revenue {warehouse_revenue} cents"
+        )
+    return columns, rows
+
+
 def main():
     parser = argparse.ArgumentParser(description="Load order exports into a SQLite sales warehouse.")
     parser.add_argument("sources", type=Path, nargs="*", help="CSV batches in ingestion order")
@@ -127,14 +141,18 @@ def main():
                 "INSERT INTO ingestion_runs (source_count, inserted, replayed, rejected) VALUES (?, ?, ?, ?)",
                 (len(sources), inserted, replayed, len(rejected)),
             )
-            report = db.execute((ROOT / "report.sql").read_text(encoding="utf-8"))
-            columns = [column[0] for column in report.description]
-            rows = report.fetchall()
+            warehouse_revenue = db.execute(
+                "SELECT COALESCE(SUM(quantity * unit_price_cents), 0) FROM sales"
+            ).fetchone()[0]
+            daily_sales = build_report(db, "report.sql", warehouse_revenue)
+            top_products = build_report(db, "top_products.sql", warehouse_revenue)
 
-        export_csv(args.output / "daily_sales.csv", columns, rows)
+        export_csv(args.output / "daily_sales.csv", *daily_sales)
+        export_csv(args.output / "top_products.csv", *top_products)
         export_csv(args.output / "rejected_rows.csv", ("source", "source_line", "reason"), rejected)
 
     print(f"Inserted {inserted} order lines. Replayed {replayed}. Rejected {len(rejected)}.")
+    print(f"Revenue reconciled across both reports: {warehouse_revenue:,} cents.")
 
 
 if __name__ == "__main__":
